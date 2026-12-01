@@ -1,0 +1,27 @@
+Lab 6 measured usage - captured 2026-12-01T03:22:13Z
+
+== Glue job runs (ExecutionTime s, DPUSeconds, MaxCapacity, state) ==
+northstar-dev-transform	2026-11-30T19:50:04.951000-07:00	2026-11-30T19:52:14.901000-07:00	105	211.0	2.0	SUCCEEDED
+northstar-dev-feature-engineer	2026-11-30T19:52:49.220000-07:00	2026-11-30T19:55:57.441000-07:00	183	367.0	2.0	SUCCEEDED
+
+== Glue crawler ==
+northstar-dev-raw-crawler	47.639	47.639
+
+== Processing jobs (Evidently): instance, status, billed seconds incl. failures ==
+nsc-evidently-1796094879	ml.t3.medium	Completed	2026-11-30T20:15:30.138000-07:00	2026-11-30T20:17:49.070000-07:00
+
+== Endpoint (created, instance type x variants) ==
+northstar-churn-prod	2026-11-30T20:04:14.051000-07:00	InService
+champion	ml.t2.medium	1
+canary	ml.t2.medium	1
+
+== Endpoint invocations per variant (Sum over the session) ==
+champion: 892.0
+canary: 109.0
+
+== Training jobs (none expected: training runs locally) ==
+
+== Custom metrics and alarms ==
+ChurnAlertVolumeVs7dAvg	ChurnAlertVolume	DriftDetected	DriftViolationCount
+8
+endpoint deleted 2026-12-01T03:24:18Z (teardown started 03:22:43Z; created 03:04:14Z)

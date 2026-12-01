@@ -95,6 +95,7 @@ resource "aws_glue_job" "transform" {
   default_arguments = {
     "--job-language"                     = "python"
     "--enable-continuous-cloudwatch-log" = "true"
+    "--enable-metrics"                   = "true" # Lab 6: Glue job metrics for the pipeline layer
     "--database_name"                    = aws_glue_catalog_database.this.name
     "--table_name"                       = local.table_name
     "--output_path"                      = local.processed_path
@@ -138,6 +139,7 @@ resource "aws_glue_job" "feature_engineer" {
   default_arguments = {
     "--job-language"                     = "python"
     "--enable-continuous-cloudwatch-log" = "true"
+    "--enable-metrics"                   = "true" # Lab 6: Glue job metrics for the pipeline layer
     "--input_path"                       = local.processed_path
     "--output_path"                      = local.features_path
     "--feature_group_name"               = var.feature_group_name

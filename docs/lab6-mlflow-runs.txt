@@ -1,0 +1,18 @@
+mlflow.search_runs(experiment_names=['northstar-drift'])  (MLflow App northstar-mlflow)
+
+                                                                     0
+tags.mlflow.runName                     drift-nsc-evidently-1796094879
+run_id                                0968008771184928bbb4a1849d006240
+status                                                        FINISHED
+start_time                            2026-12-01 03:20:22.075000+00:00
+metrics.ks_avg_order_value                                    0.387691
+metrics.ks_category_diversity_score                           0.520405
+metrics.psi_days_since_last_purchase                          0.052405
+metrics.psi_purchase_frequency_180d                           0.024218
+metrics.psi_purchase_frequency_30d                            0.008611
+metrics.violation_count                                            0.0
+params.baseline_records                                           9999
+params.captured_records                                            709
+params.model_package_version                                        10
+params.processing_job                         nsc-evidently-1796094879
+params.variant                                                champion

@@ -1,0 +1,294 @@
+{
+  "start": "-PT6H",
+  "periodOverride": "inherit",
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 2,
+      "properties": {
+        "markdown": "## NorthStar AI Platform - churn model, five monitoring layers\nEndpoint `northstar-churn-prod` (champion). ModelLatency is in **microseconds** (200 ms = 200000). CPUUtilization is summed across 2 vCPUs (0-200%)."
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 2,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "1 Infrastructure - endpoint CPU and memory (champion)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stat": "Average",
+        "period": 300,
+        "metrics": [
+          [
+            "/aws/sagemaker/Endpoints",
+            "CPUUtilization",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "label": "CPU % (sum of 2 vCPUs)"
+            }
+          ],
+          [
+            "/aws/sagemaker/Endpoints",
+            "MemoryUtilization",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "label": "Memory %"
+            }
+          ]
+        ],
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "CPU alarm (80% of machine)",
+              "value": 160
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 2,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "2 Pipeline - Glue task counts and failure events",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stat": "Sum",
+        "period": 300,
+        "metrics": [
+          [
+            "Glue",
+            "glue.driver.aggregate.numCompletedTasks",
+            "JobName",
+            "northstar-dev-transform",
+            "JobRunId",
+            "ALL",
+            "Type",
+            "count",
+            {
+              "label": "transform completed tasks"
+            }
+          ],
+          [
+            "Glue",
+            "glue.driver.aggregate.numCompletedTasks",
+            "JobName",
+            "northstar-dev-feature-engineer",
+            "JobRunId",
+            "ALL",
+            "Type",
+            "count",
+            {
+              "label": "feature-engineer completed tasks"
+            }
+          ],
+          [
+            "Glue",
+            "glue.driver.aggregate.numFailedTasks",
+            "JobName",
+            "northstar-dev-transform",
+            "JobRunId",
+            "ALL",
+            "Type",
+            "count",
+            {
+              "label": "transform failed tasks"
+            }
+          ],
+          [
+            "Glue",
+            "glue.driver.aggregate.numFailedTasks",
+            "JobName",
+            "northstar-dev-feature-engineer",
+            "JobRunId",
+            "ALL",
+            "Type",
+            "count",
+            {
+              "label": "feature-engineer failed tasks"
+            }
+          ],
+          [
+            "AWS/Events",
+            "TriggeredRules",
+            "RuleName",
+            "northstar-glue-job-failed",
+            {
+              "label": "Glue job FAILED/ERROR/TIMEOUT events"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 8,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "3 Model - Evidently drift (published by publish_metrics.py)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stat": "Maximum",
+        "period": 300,
+        "metrics": [
+          [
+            "NorthStar/ChurnModel",
+            "DriftDetected",
+            "EndpointName",
+            "northstar-churn-prod",
+            {
+              "label": "DriftDetected (1 = drift)"
+            }
+          ],
+          [
+            "NorthStar/ChurnModel",
+            "DriftViolationCount",
+            "EndpointName",
+            "northstar-churn-prod",
+            {
+              "label": "features in violation"
+            }
+          ]
+        ],
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "alert",
+              "value": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 8,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "4 Application - ModelLatency p50/p95/p99 (microseconds, champion)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "period": 60,
+        "metrics": [
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "p50",
+              "label": "p50"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "p95",
+              "label": "p95"
+            }
+          ],
+          [
+            "AWS/SageMaker",
+            "ModelLatency",
+            "EndpointName",
+            "northstar-churn-prod",
+            "VariantName",
+            "champion",
+            {
+              "stat": "p99",
+              "label": "p99"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "label": "microseconds",
+            "showUnits": false
+          }
+        },
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "p95 alert 200 ms = 200000 us",
+              "value": 200000
+            },
+            {
+              "label": "SLO 20 ms = 20000 us",
+              "value": 20000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 14,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "title": "5 Business - churn alert volume (custom metric) and ratio to 7-day average",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "stat": "Maximum",
+        "period": 300,
+        "metrics": [
+          [
+            "NorthStar/ChurnModel",
+            "ChurnAlertVolume",
+            "EndpointName",
+            "northstar-churn-prod",
+            {
+              "label": "ChurnAlertVolume"
+            }
+          ],
+          [
+            "NorthStar/ChurnModel",
+            "ChurnAlertVolumeVs7dAvg",
+            "EndpointName",
+            "northstar-churn-prod",
+            {
+              "label": "vs 7-day avg",
+              "yAxis": "right"
+            }
+          ]
+        ],
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "drop > 30%",
+              "value": 0.7,
+              "yAxis": "right"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

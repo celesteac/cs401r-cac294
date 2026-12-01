@@ -136,6 +136,21 @@ data "aws_iam_policy_document" "ml_engineer" {
     actions   = ["ecr:GetDownloadUrlForLayer", "ecr:BatchGetImage", "ecr:GetAuthorizationToken"]
     resources = ["*"]
   }
+
+  # Lab 6 prerequisite 3: the endpoint publishes its CPU/memory/disk metrics
+  # (/aws/sagemaker/Endpoints) as this role. Without it nothing errors; the
+  # infrastructure-layer widgets just stay empty.
+  statement {
+    sid       = "EndpointInstanceMetrics"
+    effect    = "Allow"
+    actions   = ["cloudwatch:PutMetricData"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "cloudwatch:namespace"
+      values   = ["/aws/sagemaker/Endpoints"]
+    }
+  }
 }
 
 resource "aws_iam_role" "ml_engineer" {
@@ -218,6 +233,10 @@ data "aws_iam_policy_document" "data_engineer" {
       "${local.bucket_arn}/raw/*",
       "${local.bucket_arn}/processed/*",
       "${local.bucket_arn}/features/*",
+      # Lab 6 prerequisite 3: re-running a job with .mode("overwrite") makes
+      # Glue write a <parent>_$folder$ marker at the bucket root.
+      "${local.bucket_arn}/processed_$folder$",
+      "${local.bucket_arn}/features_$folder$",
     ]
   }
 
@@ -273,6 +292,20 @@ data "aws_iam_policy_document" "data_engineer" {
       "arn:aws:logs:*:*:log-group:/aws-glue/*",
       "arn:aws:logs:*:*:log-group:/aws/lambda/*",
     ]
+  }
+
+  # Lab 6 prerequisite 3: Glue --enable-metrics job metrics (namespace Glue)
+  # are published as this role. Without it the pipeline widgets stay empty.
+  statement {
+    sid       = "GlueJobMetrics"
+    effect    = "Allow"
+    actions   = ["cloudwatch:PutMetricData"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "cloudwatch:namespace"
+      values   = ["Glue"]
+    }
   }
 }
 
@@ -362,4 +395,80 @@ resource "aws_iam_policy" "model_monitor" {
 resource "aws_iam_role_policy_attachment" "model_monitor" {
   role       = aws_iam_role.model_monitor.name
   policy_arn = aws_iam_policy.model_monitor.arn
+}
+
+# ── ModelMonitorExecution (Lab 6) ────────────────────────────────────────────
+# The service identity the Evidently drift processing job runs as. Unlike the
+# ModelMonitor observer above it can pull the processing image and write
+# reports, but only under monitoring/, so a drift job can never overwrite the
+# raw/, features/ or artifacts/ data it is judging. No CloudWatch write: drift
+# metrics are published from the laptop (monitoring/publish_metrics.py).
+
+data "aws_iam_policy_document" "model_monitor_execution" {
+  statement {
+    sid    = "ECRPullProcessingImage"
+    effect = "Allow"
+    actions = [
+      "ecr:GetAuthorizationToken",
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:BatchGetImage",
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "S3BucketList"
+    effect    = "Allow"
+    actions   = ["s3:ListBucket", "s3:GetBucketLocation"]
+    resources = [local.bucket_arn]
+  }
+
+  statement {
+    sid     = "ReadCaptureBaselineAndCode"
+    effect  = "Allow"
+    actions = ["s3:GetObject"]
+    resources = [
+      "${local.bucket_arn}/datacapture/*",
+      "${local.bucket_arn}/monitoring/*",
+    ]
+  }
+
+  statement {
+    sid       = "WriteMonitoringReports"
+    effect    = "Allow"
+    actions   = ["s3:PutObject", "s3:AbortMultipartUpload"]
+    resources = ["${local.bucket_arn}/monitoring/*"]
+  }
+
+  statement {
+    sid    = "CloudWatchLogs"
+    effect = "Allow"
+    actions = [
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+      "logs:DescribeLogStreams",
+    ]
+    resources = ["arn:aws:logs:*:*:log-group:/aws/sagemaker/*"]
+  }
+}
+
+resource "aws_iam_role" "model_monitor_execution" {
+  name               = "${local.name_prefix}-ModelMonitorExecution"
+  description        = "Execution role for the Evidently drift processing job"
+  assume_role_policy = data.aws_iam_policy_document.trust.json
+
+  tags = { Name = "${local.name_prefix}-ModelMonitorExecution" }
+}
+
+resource "aws_iam_policy" "model_monitor_execution" {
+  name        = "${local.name_prefix}-ModelMonitorExecutionPolicy"
+  description = "Evidently drift job: pull the sklearn image, read datacapture and monitoring, write monitoring reports"
+  policy      = data.aws_iam_policy_document.model_monitor_execution.json
+}
+
+resource "aws_iam_role_policy_attachment" "model_monitor_execution" {
+  role       = aws_iam_role.model_monitor_execution.name
+  policy_arn = aws_iam_policy.model_monitor_execution.arn
 }

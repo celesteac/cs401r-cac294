@@ -16,3 +16,6 @@ northstar-raw-sample.csv
 # Lab 4: pipeline output copied down for local test runs
 data/processed/
 data/features/
+
+# Lab 6: Evidently HTML report (3.8 MB); the graded JSON reports are committed
+monitoring/reports/*.html
