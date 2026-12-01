@@ -1,0 +1,44 @@
+NorthStar Lab 6 teardown - account 493155413162, region us-east-1
+started 2026-12-01T04:00:53Z
+
+
+1 - Monitoring schedules (delete before the endpoint)
+  OK    none found
+
+2 - In-flight monitoring processing jobs
+  OK    none running
+
+3 - Auto-scaling targets
+  OK    none registered
+
+4 - Endpoint and its dependencies
+  OK    endpoint northstar-churn-prod not present
+
+5 - CloudWatch alarms
+  OK    none found
+
+5b - CloudWatch anomaly detectors (orphaned by terraform destroy)
+  OK    none found
+
+6 - Captured inference data (retained by design)
+  OK    0 capture object(s) left in s3://northstar-dev-data-493155413162/datacapture/ (7-day lifecycle)
+  OK    0 monitoring artifact(s) retained under s3://northstar-dev-data-493155413162/monitoring/
+
+7 - Verification (independent all-region sweep)
+  OK    us-east-1 clean
+  OK    us-east-2 clean
+  OK    us-west-1 clean
+  OK    us-west-2 clean
+  OK    eu-west-1 clean
+  OK    eu-central-1 clean
+  OK    ap-southeast-1 clean
+  OK    ap-northeast-1 clean
+
+TEARDOWN COMPLETE - nothing is billing hourly.
+finished 2026-12-01T04:02:10Z
+evidence written to docs/lab6-teardown-output.txt
+
+== NAT gateways / unattached EIPs / anomaly detectors (2026-12-01T04:02:11Z)
+us-east-1 NAT: 0  EIPs unattached: 0  endpoint-configs: 0  models: 0  scalable-targets: 0
+us-east-2 NAT: 0  EIPs unattached: 0  endpoint-configs: 0  models: 0  scalable-targets: 0
+us-west-2 NAT: 0  EIPs unattached: 0  endpoint-configs: 0  models: 0  scalable-targets: 0
